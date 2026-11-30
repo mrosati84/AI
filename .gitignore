@@ -23,6 +23,7 @@ wikipedia/
 
 # Model weights & checkpoints
 *.safetensors
+*.pt
 *.npz
 ckpt/
 ckpt_*/
