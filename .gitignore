@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# macOS
+.DS_Store
+
+# Datasets & raw corpora
+*.txt
+*.xml
+*.xml.bz2
+*.bin
+dataset/
+dataset_*/
+wikipedia/
+
+# Model weights & checkpoints
+*.safetensors
+*.npz
+ckpt/
+ckpt_*/
