@@ -76,6 +76,22 @@ def train_bpe_tokenizer(
     return tokenizer
 
 
+def encode_parallel(tokenizer: Tokenizer, text: str) -> np.ndarray:
+    """Codifica un blocco di testo in parallelo su tutti i core CPU (Rust rayon)."""
+    lines = text.splitlines(keepends=True)
+    if not lines:
+        return np.empty(0, dtype=np.uint16)
+    encodings = tokenizer.encode_batch(lines)
+    total = sum(len(e.ids) for e in encodings)
+    arr = np.empty(total, dtype=np.uint16)
+    pos = 0
+    for e in encodings:
+        n = len(e.ids)
+        arr[pos : pos + n] = e.ids
+        pos += n
+    return arr
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Prepara dataset binario BPE per Mini-GPT.")
     parser.add_argument(
@@ -161,8 +177,7 @@ def main() -> None:
                         if rest:
                             chunk += rest
 
-                        ids = tokenizer.encode(chunk).ids
-                        arr = np.array(ids, dtype=np.uint16)
+                        arr = encode_parallel(tokenizer, chunk)
                         chunk_bytes = len(chunk.encode("utf-8"))
 
                         if bytes_seen + chunk_bytes <= split_byte:
